@@ -30,6 +30,29 @@ The cover is 184.8 mm across and 67.2 mm tall, so it needs a bed at least 185 mm
 
 The fit is deliberately loose (0.4 mm of space per side) so the cover lifts off easily. It will not hold the spinner by friction: lifting by the handle takes off the cover only.
 
+### Support settings for the cover (Bambu Studio)
+
+These are a starting point, not tested values; setting names can differ slightly between Bambu Studio versions.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Enable support | On | The sloped top is only about 24° from horizontal and the flat centre is a 90 mm span. |
+| Type | Tree (auto) | The supports climb about 45 mm from the bed inside the cover; trees use far less filament than a solid block and peel out more easily. |
+| Style | Default or Tree Organic | Either works; Organic is usually easier to remove. |
+| Threshold angle | 35–40° | The default of 30° should already catch the slope, but this gives margin. |
+| On build plate only | On | Everything that needs support is directly above the bed, and it keeps supports off the walls. |
+| Top Z distance | 0.2 mm (one layer height) | Standard gap so the supports release cleanly. |
+| Top interface layers | 2–3 | Gives the underside of the top a smoother surface. |
+| Top interface spacing | 0.5 mm | Lower it for a smoother underside, at the cost of harder removal. |
+
+Other things that matter for this print:
+
+- **Layer height:** the outside of the sloped top shows visible steps at 0.2 mm. Use 0.12–0.16 mm, or variable layer height on just the top 20 mm, for a smoother finish.
+- **Brim:** not needed unless the first layer lifts; the footprint is a thin ring.
+- **Handle and test ring:** print both with supports off.
+
+Slice and check the preview before printing: the trees should fill the inside only, with nothing on the outside of the cover.
+
 ## Changing the design
 
 The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_spinner_cover.scad](cad/wingspan_spinner_cover.scad) and adjust the settings at the top. The ones you are most likely to want:
