@@ -142,16 +142,28 @@ async function loadAll(): Promise<void> {
   const failed = parts.filter((_, i) => results[i].status === 'rejected').map((p) => p.name);
   statusEl.textContent = failed.length
     ? `Could not load: ${failed.join(', ')}`
-    : 'Drag to orbit · scroll to zoom · right-drag to pan';
+    : isTouch
+      ? 'Drag to rotate · pinch to zoom · two fingers to move'
+      : 'Drag to orbit · scroll to zoom · right-drag to pan';
 }
 
 // Optional starting state from the URL, e.g. ?explode=0.6&solid
+const isTouch = window.matchMedia('(pointer: coarse)').matches;
+const panelEl = document.querySelector<HTMLDetailsElement>('#panel')!;
+// On small screens start with the panel folded so the model has the whole screen
+if (window.matchMedia('(max-width: 600px)').matches) panelEl.open = false;
+
 const query = new URLSearchParams(location.search);
+if (query.has('panel')) panelEl.open = true;
 if (query.has('explode')) explodeEl.value = query.get('explode')!;
 if (query.has('solid')) seeThroughEl.checked = false;
 
 explodeEl.addEventListener('input', applyExplode);
 seeThroughEl.addEventListener('change', applySeeThrough);
+
+// On tall, narrow screens the camera has to stand further back to keep the whole assembly in view.
+const distanceFactor = (aspect: number): number => Math.max(1, 0.85 / aspect);
+let currentFactor = 1;
 
 function resize(): void {
   const w = window.innerWidth;
@@ -159,6 +171,10 @@ function resize(): void {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  // rescale the distance to the target, keeping any zoom the user has applied
+  const factor = distanceFactor(camera.aspect);
+  camera.position.sub(controls.target).multiplyScalar(factor / currentFactor).add(controls.target);
+  currentFactor = factor;
 }
 window.addEventListener('resize', resize);
 resize();
