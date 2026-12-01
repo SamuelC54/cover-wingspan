@@ -28,11 +28,16 @@ interface Part {
   z: number;
   /** Extra lift along Z when fully exploded. */
   explode: number;
+  /** Only loaded and listed when the address has ?debug. */
+  debugOnly?: boolean;
   /** Start hidden (default: shown). */
   hidden?: boolean;
 }
 
-const parts: Part[] = [
+// Add ?debug to the address to get extra parts in the list
+const debug = new URLSearchParams(location.search).has('debug');
+
+const allParts: Part[] = [
   { name: 'Base', url: baseUrl, color: 0x6b7280, centre: [-435.2, -128, 0], z: 0, explode: 0 },
   { name: 'Housing', url: housingUrl, color: 0x3fa796, centre: [-128, -128, 0], z: BASE_H, explode: 45 },
   // exported top-down (its flat top on the bed), so it is flipped and hung from its top face
@@ -47,8 +52,9 @@ const parts: Part[] = [
     z: BASE_H + COVER_TOP + HANDLE_H,
     explode: 165,
   },
-  // Clearance test ring: sits where the cover's lower edge goes, so it starts hidden.
+  // Clearance test ring: sits where the cover's lower edge goes, so it starts hidden. Only with ?debug.
   {
+    debugOnly: true,
     name: 'Test ring',
     url: testRingUrl,
     color: 0xd9c543,
@@ -58,6 +64,7 @@ const parts: Part[] = [
     hidden: true,
   },
 ];
+const parts = allParts.filter((part) => debug || !part.debugOnly);
 
 const canvas = document.querySelector<HTMLCanvasElement>('#app')!;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
