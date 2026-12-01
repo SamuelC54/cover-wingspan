@@ -34,6 +34,7 @@
       #links a { color: #8fbcff; text-decoration: underline; text-underline-offset: 2px; }
       #links a:hover, #links a:focus-visible { color: #c4dcff; }
       #downloads a { margin-left: 8px; white-space: nowrap; }
+      #credit { color: #b4bac5; line-height: 1.45; margin-top: 4px; max-width: 290px; }
 
       /* Phones and other touch screens: bigger targets, panel spans the width */
       @media (pointer: coarse), (max-width: 600px) {
@@ -45,6 +46,7 @@
         #parts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
         #status { font-size: 13px; }
         #links { line-height: 2.2; }
+        #credit { max-width: none; font-size: 13px; }
         #downloads a { margin-left: 12px; }
       }
       /* Phones: dock the panel at the bottom, within thumb reach and clear of the model */
@@ -63,6 +65,11 @@
       <div id="links">
         <div id="downloads">Download STL:</div>
         <a href="https://github.com/SamuelC54/cover-wingspan" target="_blank" rel="noopener">View on GitHub</a>
+        <div id="credit">
+          Cover designed by Samuel Croteau, for the
+          <a href="https://makerworld.com/en/models/1409358-spinning-token-storage-for-wingspan" target="_blank" rel="noopener">spinning token storage</a>
+          on MakerWorld.
+        </div>
       </div>
       <div id="status">Loading…</div>
     </details>
