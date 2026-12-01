@@ -157,6 +157,21 @@ async function loadAll(): Promise<void> {
 }
 
 // Optional starting state from the URL, e.g. ?explode=0.6&solid
+// Download links for the printable pieces, saved under plain file names
+const downloadsEl = document.querySelector<HTMLDivElement>('#downloads')!;
+const downloads: [label: string, url: string, fileName: string][] = [
+  ['Cover', coverUrl, 'wingspan_cover.stl'],
+  ['Handle', handleUrl, 'wingspan_cover_handle.stl'],
+  ['Test ring', testRingUrl, 'wingspan_cover_test_ring.stl'],
+];
+for (const [label, url, fileName] of downloads) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.textContent = label;
+  downloadsEl.append(link);
+}
+
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 const panelEl = document.querySelector<HTMLDetailsElement>('#panel')!;
 // On small screens start with the panel folded so the model has the whole screen

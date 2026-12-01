@@ -30,6 +30,10 @@
       #panel input[type="range"] { flex: 1; min-width: 0; }
       .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
       #status { margin-top: 8px; color: #9aa1ad; }
+      #links { margin-top: 8px; padding-top: 8px; border-top: 1px solid #353a44; line-height: 1.7; }
+      #links a { color: #8fbcff; text-decoration: underline; text-underline-offset: 2px; }
+      #links a:hover, #links a:focus-visible { color: #c4dcff; }
+      #downloads a { margin-left: 8px; white-space: nowrap; }
 
       /* Phones and other touch screens: bigger targets, panel spans the width */
       @media (pointer: coarse), (max-width: 600px) {
@@ -40,6 +44,8 @@
         #panel input[type="range"] { height: 28px; }
         #parts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
         #status { font-size: 13px; }
+        #links { line-height: 2.2; }
+        #downloads a { margin-left: 12px; }
       }
       /* Phones: dock the panel at the bottom, within thumb reach and clear of the model */
       @media (max-width: 600px) {
@@ -54,6 +60,10 @@
       <label>Explode <input id="explode" type="range" min="0" max="1" step="0.01" value="0" /></label>
       <label><input id="seeThrough" type="checkbox" checked /> See-through cover</label>
       <div id="parts"></div>
+      <div id="links">
+        <div id="downloads">Download STL:</div>
+        <a href="https://github.com/SamuelC54/cover-wingspan" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
       <div id="status">Loading…</div>
     </details>
     <script type="module" src="/src/main.ts"></script>
