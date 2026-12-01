@@ -169,8 +169,8 @@ const downloadsEl = document.querySelector<HTMLDivElement>('#downloads')!;
 const downloads: [label: string, url: string, fileName: string][] = [
   ['Cover', coverUrl, 'wingspan_cover.stl'],
   ['Handle', handleUrl, 'wingspan_cover_handle.stl'],
-  ['Test ring', testRingUrl, 'wingspan_cover_test_ring.stl'],
 ];
+if (debug) downloads.push(['Test ring', testRingUrl, 'wingspan_cover_test_ring.stl']);
 for (const [label, url, fileName] of downloads) {
   const link = document.createElement('a');
   link.href = url;
