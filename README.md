@@ -13,7 +13,7 @@ A 3D-printable lid for the [Spinning Token Storage for Wingspan](https://makerwo
 | File | What it is | Supports |
 | --- | --- | --- |
 | [models/generated/test_ring.stl](models/generated/test_ring.stl) | A 6 mm slice of the cover's side wall, to check the fit first | No |
-| [models/generated/cover.stl](models/generated/cover.stl) | The cover | Yes, inside |
+| [models/generated/cover.stl](models/generated/cover.stl) | The cover | No |
 | [models/generated/handle.stl](models/generated/handle.stl) | The handle, glued into the hole on top | No |
 
 The cover is 184.8 mm across and 67.2 mm tall, so it needs a bed at least 185 mm wide.
@@ -23,35 +23,19 @@ The cover is 184.8 mm across and 67.2 mm tall, so it needs a bed at least 185 mm
 ## Printing
 
 1. **Print the test ring first.** Slide it down over the spinner and the base. It should drop the whole way under its own weight. If it drags, raise `clearance` in the design and export again.
-2. **Print the cover** as exported, open side down. The sloped top is too shallow to print in the air, so turn supports on; they end up inside, where the marks are hidden.
+2. **Print the cover** as exported, flat top on the bed and open side up, with supports off. Inside it follows the sloped top of the spinner so the pockets stay closed; outside it has a 45° bevel, which is what lets it print without supports.
 3. **Print the handle** as exported, grip face down with the peg pointing up.
 4. **Glue the handle's peg** into the hole in the centre of the cover.
 5. **Optional:** loop an elastic band over the handle and under the base to hold everything shut. The groove across the top of the handle keeps the band from slipping off.
 
 The fit is deliberately loose (0.4 mm of space per side) so the cover lifts off easily. It will not hold the spinner by friction: lifting by the handle takes off the cover only.
 
-### Support settings for the cover (Bambu Studio)
+### Slicer notes
 
-These are a starting point, not tested values; setting names can differ slightly between Bambu Studio versions.
-
-| Setting | Value | Why |
-| --- | --- | --- |
-| Enable support | On | The sloped top is only about 24° from horizontal and the flat centre is a 90 mm span. |
-| Type | Tree (auto) | The supports climb about 45 mm from the bed inside the cover; trees use far less filament than a solid block and peel out more easily. |
-| Style | Default or Tree Organic | Either works; Organic is usually easier to remove. |
-| Threshold angle | 35–40° | The default of 30° should already catch the slope, but this gives margin. |
-| On build plate only | On | Everything that needs support is directly above the bed, and it keeps supports off the walls. |
-| Top Z distance | 0.2 mm (one layer height) | Standard gap so the supports release cleanly. |
-| Top interface layers | 2–3 | Gives the underside of the top a smoother surface. |
-| Top interface spacing | 0.5 mm | Lower it for a smoother underside, at the cost of harder removal. |
-
-Other things that matter for this print:
-
-- **Layer height:** the outside of the sloped top shows visible steps at 0.2 mm. Use 0.12–0.16 mm, or variable layer height on just the top 20 mm, for a smoother finish.
-- **Brim:** not needed unless the first layer lifts; the footprint is a thin ring.
-- **Handle and test ring:** print both with supports off.
-
-Slice and check the preview before printing: the trees should fill the inside only, with nothing on the outside of the cover.
+- **Supports:** off for all three pieces.
+- **Infill:** the cover is thick behind the bevel (up to about 13 mm), and that part is filled by your slicer's infill. 10–15% is plenty; more only adds filament and time.
+- **Layer height:** the bevel is a visible face, so 0.16 mm or finer gives it a smoother finish than 0.2 mm.
+- **Brim:** not needed; the flat top gives the cover a 142 mm wide first layer.
 
 ## Changing the design
 
@@ -62,7 +46,7 @@ The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_sp
 | `clearance` | 0.4 | Space between the spinner and the cover wall, per side. 0.2 is snug, 0.1 is a press fit. |
 | `base_gap` | 2 | Space between the base piece and the spinner above it. Measure yours once assembled. |
 | `cover_base` | true | Turn off to cover the spinner only, not the base under it. |
-| `style` | cone | `flat` gives a plain cup shape that prints upside down without supports, but leaves the pockets open to each other. |
+| `style` | bevel | `bevel` hugs the spinner inside with a 45° bevel outside, and prints without supports. `cone` has a thin wall that follows the slope inside and out: lighter, but it needs supports. `flat` is a plain cup that prints without supports but leaves the pockets open to each other. |
 | `wall` | 2 | Wall thickness. |
 | `handle_h`, `handle_grip_r` | 14, 11 | Size of the handle. |
 | `elastic_groove`, `groove_w`, `groove_d` | true, 4, 1.5 | The groove for an elastic band across the top of the handle, and its width and depth. |

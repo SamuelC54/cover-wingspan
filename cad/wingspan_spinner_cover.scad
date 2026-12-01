@@ -7,8 +7,10 @@
 // Which piece to produce (export "cover" and "handle" separately, or "both" on one plate).
 // "test_ring" is a thin slice of the skirt to check the clearance before printing the whole cover.
 part = "both"; // [both, cover, handle, test_ring]
-// "cone" hugs the housing and closes every pocket; "flat" is a plain cup that prints without supports
-style = "cone"; // [cone, flat]
+// "bevel": hugs the housing inside, 45-degree bevel outside, prints top-down without supports.
+// "cone":  hugs the housing with a thin wall everywhere; lightest, but needs supports.
+// "flat":  a plain cup that prints without supports, but leaves the pockets open to each other.
+style = "bevel"; // [bevel, cone, flat]
 // Lay the pieces out as they should be printed (off = assembled view)
 print_orientation = true;
 // Show the housing as a ghost in the assembled view to check the fit
@@ -34,7 +36,7 @@ base_gap = 2;
 test_ring_h = 6;
 
 /* [Edges] */
-// Soften the cover's outer corners (round on "cone", bevel on "flat" so it still prints top-down)
+// Soften the cover's outer corners (round on "cone", small bevel on "flat"; no effect on "bevel")
 ease_cover = true;
 // Bevel on the skirt's lower edge, outside and inside (the inside one helps the cover slide on)
 skirt_bevel = 0.6;
@@ -77,7 +79,7 @@ cover_top    = housing_h + top_gap + wall;   // z of the cover's outer top face
 module cavity_profile() {
     R = housing_r + clearance;
     H = housing_h + top_gap;
-    if (style == "cone")
+    if (style != "flat")
         polygon([
             [0, skirt_bottom - 1],
             [R, skirt_bottom - 1],
@@ -92,6 +94,21 @@ module cavity_profile() {
             [R, H],
             [0, H],
         ]);
+}
+
+// Outside of the "bevel" style: straight skirt, then a 45-degree slope up to a flat top.
+// The slope starts just high enough to keep a full wall thickness over the corner of the cavity.
+module bevel_outer_profile() {
+    Ro   = housing_r + clearance + wall;
+    Ztop = housing_h + top_gap + wall;
+    zb   = cone_start_z + top_gap + wall * (sqrt(2) - 1);
+    polygon([
+        [0, skirt_bottom - 1],
+        [Ro, skirt_bottom - 1],
+        [Ro, zb],
+        [Ro - (Ztop - zb), Ztop],
+        [0, Ztop],
+    ]);
 }
 
 // Triangles that cut a bevel on the outer and inner lower edge of the skirt
@@ -111,7 +128,8 @@ module cover() {
         rotate_extrude()
             intersection() {
                 difference() {
-                    if (!ease_cover)          offset(delta = wall) cavity_profile();
+                    if (style == "bevel")     bevel_outer_profile();
+                    else if (!ease_cover)     offset(delta = wall) cavity_profile();
                     else if (style == "cone") offset(r = wall) cavity_profile();
                     else                      offset(delta = wall, chamfer = true) cavity_profile();
                     cavity_profile();
@@ -177,7 +195,7 @@ module housing() {
 }
 
 module cover_for_print() {
-    if (style == "flat")
+    if (style != "cone")
         // flat top on the bed, no supports needed
         translate([0, 0, cover_top]) rotate([180, 0, 0]) cover();
     else

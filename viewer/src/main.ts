@@ -22,7 +22,7 @@ interface Part {
   color: number;
   /** Moves the raw STL so its axis is at the origin (applied to the geometry). */
   centre: [number, number, number];
-  /** Flip upside down (the handle is exported in its print orientation). */
+  /** Flip upside down (the cover and handle are exported in their print orientation, top face down). */
   flip?: boolean;
   /** Assembled position along Z. */
   z: number;
@@ -35,7 +35,8 @@ interface Part {
 const parts: Part[] = [
   { name: 'Base', url: baseUrl, color: 0x6b7280, centre: [-435.2, -128, 0], z: 0, explode: 0 },
   { name: 'Housing', url: housingUrl, color: 0x3fa796, centre: [-128, -128, 0], z: BASE_H, explode: 45 },
-  { name: 'Cover', url: coverUrl, color: 0x4a86d4, centre: [0, 0, 0], z: 0, explode: 130 },
+  // exported top-down (its flat top on the bed), so it is flipped and hung from its top face
+  { name: 'Cover', url: coverUrl, color: 0x4a86d4, centre: [0, 0, 0], flip: true, z: BASE_H + COVER_TOP, explode: 130 },
   {
     name: 'Handle',
     url: handleUrl,
