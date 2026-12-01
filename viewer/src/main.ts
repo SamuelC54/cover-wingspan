@@ -145,6 +145,11 @@ async function loadAll(): Promise<void> {
     : 'Drag to orbit · scroll to zoom · right-drag to pan';
 }
 
+// Optional starting state from the URL, e.g. ?explode=0.6&solid
+const query = new URLSearchParams(location.search);
+if (query.has('explode')) explodeEl.value = query.get('explode')!;
+if (query.has('solid')) seeThroughEl.checked = false;
+
 explodeEl.addEventListener('input', applyExplode);
 seeThroughEl.addEventListener('change', applySeeThrough);
 
