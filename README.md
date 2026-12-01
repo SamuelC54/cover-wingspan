@@ -26,6 +26,7 @@ The cover is 184.8 mm across and 67.2 mm tall, so it needs a bed at least 185 mm
 2. **Print the cover** as exported, open side down. The sloped top is too shallow to print in the air, so turn supports on; they end up inside, where the marks are hidden.
 3. **Print the handle** as exported, grip face down with the peg pointing up.
 4. **Glue the handle's peg** into the hole in the centre of the cover.
+5. **Optional:** loop an elastic band over the handle and under the base to hold everything shut. The groove across the top of the handle keeps the band from slipping off.
 
 The fit is deliberately loose (0.4 mm of space per side) so the cover lifts off easily. It will not hold the spinner by friction: lifting by the handle takes off the cover only.
 
@@ -41,6 +42,7 @@ The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_sp
 | `style` | cone | `flat` gives a plain cup shape that prints upside down without supports, but leaves the pockets open to each other. |
 | `wall` | 2 | Wall thickness. |
 | `handle_h`, `handle_grip_r` | 14, 11 | Size of the handle. |
+| `elastic_groove`, `groove_w`, `groove_d` | true, 4, 1.5 | The groove for an elastic band across the top of the handle, and its width and depth. |
 
 On Windows, `powershell -File scripts\export.ps1` re-exports the three STL files and the preview images. It expects OpenSCAD in `C:\Program Files\OpenSCAD`. On other systems, set `part` to `cover`, `handle` or `test_ring` in OpenSCAD and export each one.
 
@@ -52,7 +54,7 @@ npm install
 npm run dev
 ```
 
-It is a small [three.js](https://threejs.org/) page built with Vite and TypeScript. It reads the STL files straight from `models/`, so a fresh export shows up after a refresh.
+It is a small [three.js](https://threejs.org/) page built with Vite and TypeScript. It reads the STL files straight from `models/`, so a fresh export shows up after a refresh. In the published build each model gets a fingerprint in its file name, so browsers never show an outdated cached copy.
 
 ## What is in this repository
 

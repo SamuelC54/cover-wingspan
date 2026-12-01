@@ -2,6 +2,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 
+// Imported through Vite so each built file gets a content hash in its name:
+// when a model changes, its address changes, and browsers can't show a stale cached copy.
+import baseUrl from '../../models/original/base.stl?url';
+import housingUrl from '../../models/original/housing.stl?url';
+import coverUrl from '../../models/generated/cover.stl?url';
+import handleUrl from '../../models/generated/handle.stl?url';
+import testRingUrl from '../../models/generated/test_ring.stl?url';
+
 // All placement numbers are in millimetres, in the STL convention (Z up).
 // They mirror the values in ../../cad/wingspan_spinner_cover.scad.
 const BASE_H = 8 + 2; // base piece height + 2 mm gap: housing bottom sits this far above the base's bottom
@@ -10,7 +18,7 @@ const HANDLE_H = 14;
 
 interface Part {
   name: string;
-  file: string;
+  url: string;
   color: number;
   /** Moves the raw STL so its axis is at the origin (applied to the geometry). */
   centre: [number, number, number];
@@ -25,12 +33,12 @@ interface Part {
 }
 
 const parts: Part[] = [
-  { name: 'Base', file: 'original/base.stl', color: 0x6b7280, centre: [-435.2, -128, 0], z: 0, explode: 0 },
-  { name: 'Housing', file: 'original/housing.stl', color: 0x3fa796, centre: [-128, -128, 0], z: BASE_H, explode: 45 },
-  { name: 'Cover', file: 'generated/cover.stl', color: 0x4a86d4, centre: [0, 0, 0], z: 0, explode: 130 },
+  { name: 'Base', url: baseUrl, color: 0x6b7280, centre: [-435.2, -128, 0], z: 0, explode: 0 },
+  { name: 'Housing', url: housingUrl, color: 0x3fa796, centre: [-128, -128, 0], z: BASE_H, explode: 45 },
+  { name: 'Cover', url: coverUrl, color: 0x4a86d4, centre: [0, 0, 0], z: 0, explode: 130 },
   {
     name: 'Handle',
-    file: 'generated/handle.stl',
+    url: handleUrl,
     color: 0xe0863a,
     centre: [0, 0, 0],
     flip: true,
@@ -41,7 +49,7 @@ const parts: Part[] = [
   // Clearance test ring: sits where the cover's lower edge goes, so it starts hidden.
   {
     name: 'Test ring',
-    file: 'generated/test_ring.stl',
+    url: testRingUrl,
     color: 0xd9c543,
     centre: [0, 0, 0],
     z: 0,
@@ -115,7 +123,7 @@ function addToggle(part: Part, mesh: THREE.Mesh): void {
 }
 
 async function loadPart(part: Part): Promise<void> {
-  const geometry = await loader.loadAsync(`${import.meta.env.BASE_URL}${part.file}`);
+  const geometry = await loader.loadAsync(part.url);
   geometry.translate(...part.centre);
   if (part.flip) geometry.rotateX(Math.PI);
   const material = new THREE.MeshStandardMaterial({

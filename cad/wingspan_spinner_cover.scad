@@ -49,6 +49,12 @@ handle_grip_r = 11;
 handle_h = 14;
 // Radius of the peg under the handle that goes into the guide hole
 peg_r = 4;
+// Groove across the top of the handle that keeps an elastic band in place when it is looped
+// over the cover and under the base to hold everything shut
+elastic_groove = true;
+// Width and depth of that groove
+groove_w = 4;
+groove_d = 1.5;
 // Gap between peg and guide hole, per side (room for glue)
 peg_clearance = 0.15;
 
@@ -124,6 +130,18 @@ module cover() {
 module knob() {
     flare = handle_grip_r - handle_stem_r;
     e = handle_round;
+    difference() {
+        knob_body(flare, e);
+        // round-bottomed channel straight across the top of the grip
+        if (elastic_groove)
+            hull() for (dz = [0, 10])
+                translate([0, 0, handle_h - groove_d + groove_w / 2 + dz])
+                    rotate([90, 0, 0])
+                        cylinder(d = groove_w, h = 2 * handle_grip_r + 2, center = true, $fn = 48);
+    }
+}
+
+module knob_body(flare, e) {
     rotate_extrude() {
         // body: drawn mirrored and extended below z = 0 so only the visible edges get rounded
         intersection() {
