@@ -35,7 +35,7 @@ The fit is deliberately loose (0.4 mm of space per side) so the cover lifts off 
 - **Supports:** off for all three pieces.
 - **Infill:** the cover is thick behind the bevel (up to about 13 mm), and that part is filled by your slicer's infill. 10–15% is plenty; more only adds filament and time.
 - **Layer height:** the bevel is a visible face, so 0.16 mm or finer gives it a smoother finish than 0.2 mm.
-- **Brim:** not needed; the flat top gives the cover a 142 mm wide first layer.
+- **Brim:** not needed; the flat top gives the cover a 147 mm wide first layer.
 
 ## Changing the design
 
@@ -48,6 +48,7 @@ The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_sp
 | `cover_base` | true | Turn off to cover the spinner only, not the base under it. |
 | `style` | bevel | `bevel` hugs the spinner inside with a 45° bevel outside, and prints without supports. `cone` has a thin wall that follows the slope inside and out: lighter, but it needs supports. `flat` is a plain cup that prints without supports but leaves the pockets open to each other. |
 | `wall` | 2 | Wall thickness. |
+| `shoulder_fillet`, `top_fillet` | 8, 1.5 | Rounding of the cover's shoulder and of the edge of its flat top. Keep `top_fillet` small: that edge sits on the bed when printing. |
 | `handle_h`, `handle_grip_r` | 14, 11 | Size of the handle. |
 | `elastic_groove`, `groove_w`, `groove_d` | true, 4, 1.5 | The groove for an elastic band across the top of the handle, and its width and depth. |
 

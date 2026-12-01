@@ -36,10 +36,15 @@ base_gap = 2;
 test_ring_h = 6;
 
 /* [Edges] */
-// Soften the cover's outer corners (round on "cone", small bevel on "flat"; no effect on "bevel")
+// Soften the cover's outer corners on "cone" (round) and "flat" (small bevel); "bevel" uses the fillets below
 ease_cover = true;
 // Bevel on the skirt's lower edge, outside and inside (the inside one helps the cover slide on)
 skirt_bevel = 0.6;
+// "bevel" style: radius of the rounded shoulder between the side wall and the 45-degree slope
+shoulder_fillet = 8;
+// "bevel" style: radius on the edge of the flat top. That edge sits on the bed when printing,
+// so keep it small or the first layers of the curve print rough.
+top_fillet = 1.5;
 // Rounding radius of the handle's edges
 handle_round = 1.2;
 
@@ -96,19 +101,30 @@ module cavity_profile() {
         ]);
 }
 
-// Outside of the "bevel" style: straight skirt, then a 45-degree slope up to a flat top.
-// The slope starts just high enough to keep a full wall thickness over the corner of the cavity.
+// Outside of the "bevel" style: straight skirt, a rounded shoulder, a 45-degree slope, a flat top.
+// The shoulder's arc is centred level with the corner of the cavity, which keeps a full wall
+// thickness there whatever the fillet radius.
 module bevel_outer_profile() {
     Ro   = housing_r + clearance + wall;
     Ztop = housing_h + top_gap + wall;
-    zb   = cone_start_z + top_gap + wall * (sqrt(2) - 1);
-    polygon([
-        [0, skirt_bottom - 1],
-        [Ro, skirt_bottom - 1],
-        [Ro, zb],
-        [Ro - (Ztop - zb), Ztop],
-        [0, Ztop],
-    ]);
+    R    = max(shoulder_fillet, wall);
+    rt   = top_fillet;
+    m    = R + rt + 1;                                   // margin so only the real corners get rounded
+    low  = skirt_bottom - m;
+    zb   = cone_start_z + top_gap + R * (sqrt(2) - 1);   // where skirt and slope would meet
+    Zhi  = Ztop + m;
+    offset(r = rt) offset(delta = -rt)
+        intersection() {
+            offset(r = R) offset(delta = -R)
+                polygon([
+                    [-m, low],
+                    [Ro, low],
+                    [Ro, zb],
+                    [Ro - (Zhi - zb), Zhi],
+                    [-m, Zhi],
+                ]);
+            translate([-m, low]) square([Ro + m + 1, Ztop - low]);
+        }
 }
 
 // Triangles that cut a bevel on the outer and inner lower edge of the skirt
