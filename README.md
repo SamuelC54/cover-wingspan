@@ -33,7 +33,8 @@ The fit is deliberately loose (0.4 mm of space per side) so the cover lifts off 
 - **Supports:** off for both pieces.
 - **Infill:** the cover is thick behind the bevel, and that part is filled by your slicer's infill. 10–15% is plenty; more only adds filament and time.
 - **Layer height:** the bevel is a visible face, so 0.16 mm or finer gives it a smoother finish than 0.2 mm.
-- **Brim:** not needed; the flat top gives the cover a first layer about 147 mm wide.
+- **Brim:** not needed; the flat top gives the cover a first layer about 141 mm wide.
+- **Top edge:** the rounded edge of the top starts on the bed, so its first 2–3 mm overhang at a shallow angle. Print the outer wall slowly there, and expect that band to be a little less clean than the rest.
 - **Bridging:** the floor of each notch is printed as a short bridge, about 18 mm across. Default bridge settings are fine; a slightly rough notch floor is hidden from view.
 
 ## Changing the design
@@ -47,7 +48,7 @@ The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_sp
 | `cover_base` | true | Turn off to cover the spinner only, not the base under it. |
 | `style` | bevel | `bevel` hugs the spinner inside with a 45° bevel outside, and prints without supports. `cone` has a thin wall that follows the slope inside and out: lighter, but it needs supports. `flat` is a plain cup that prints without supports but leaves the pockets open to each other. |
 | `wall` | 2 | Wall thickness. |
-| `shoulder_fillet`, `top_fillet` | 8, 1.5 | Rounding of the cover's shoulder and of the edge of its flat top. Keep `top_fillet` small: that edge sits on the bed when printing. |
+| `shoulder_fillet`, `top_fillet` | 8, 8 | Rounding of the cover's shoulder and of the edge of its flat top. The top edge sits on the bed when printing, so if its curve prints rough, lower `top_fillet` (1.5 is safe). |
 | `grip` | notches | How the cover is lifted: `notches` (two finger notches in the shoulder), `none` (plain), `pull` (a dip with a bar in the centre of the top), `ribbon` (two slots for a ribbon loop) or `rim` (an overhanging rim with a groove under it). Only `notches` has been checked closely. |
 | `notch_w`, `notch_depth` | 30, 7 | Width of each notch and how far the ledge your fingers pull on goes in. |
 

@@ -42,9 +42,10 @@ ease_cover = true;
 skirt_bevel = 0.6;
 // "bevel" style: radius of the rounded shoulder between the side wall and the 45-degree slope
 shoulder_fillet = 8;
-// "bevel" style: radius on the edge of the flat top. That edge sits on the bed when printing,
-// so keep it small or the first layers of the curve print rough.
-top_fillet = 1.5;
+// "bevel" style: radius on the edge of the flat top, matched to the shoulder.
+// That edge sits on the bed when printing: a large radius here makes the first 2-3 mm overhang
+// at a shallow angle, so they can print rough. Lower it (1.5 is safe) if that happens.
+top_fillet = 8;
 
 /* [Grip] */
 // How the cover is lifted off. Nothing may stick up above the flat top, or the game box won't close.
