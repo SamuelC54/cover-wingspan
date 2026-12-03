@@ -17,9 +17,9 @@ print_orientation = true;
 show_housing = false;
 
 /* [Fit] */
-// Gap between housing wall and skirt, per side (0.6 = easy slide, 0.4 = slides but drags,
+// Gap between housing wall and skirt, per side (0.5 = easy slide, 0.4 = slides but drags,
 // 0.2 = snug, 0.1 = press fit)
-clearance = 0.6;
+clearance = 0.5;
 // Gap above the housing, under the top of the cover
 top_gap = 0.2;
 // Wall and top thickness
