@@ -54,11 +54,11 @@ lip_h = 4;
 // of the curve next to the flat top is shallower than 45 degrees and prints rougher the wider it is.
 flow_w = 12;
 // "bevel" style: radius of the rounded shoulder between the side wall and the 45-degree slope
-shoulder_fillet = 8;
+shoulder_fillet = 1.5;
 // "bevel" style: radius on the edge of the flat top, matched to the shoulder.
-// That edge sits on the bed when printing: a large radius here makes the first 2-3 mm overhang
-// at a shallow angle, so they can print rough. Lower it (1.5 is safe) if that happens.
-top_fillet = 8;
+// That edge sits on the bed when printing: a large radius here makes the first few millimetres
+// overhang at a shallow angle, so they can print rough. 1.5 prints cleanly.
+top_fillet = 1.5;
 
 /* [Side texture] */
 // Fine vertical ribs around the side wall, for grip and to hide layer lines.
@@ -142,11 +142,13 @@ module cavity_profile() {
 
 // Outside of the "bevel" style: straight skirt, a rounded shoulder, a 45-degree slope, a flat top.
 // The shoulder's arc is centred level with the corner of the cavity, which keeps a full wall
-// thickness there whatever the fillet radius.
+// thickness there whatever the fillet radius. A fillet smaller than the wall is rounded off the
+// corner a wall-sized fillet would have, which only leaves more material.
 module bevel_outer_profile() {
     Ro   = housing_r + clearance + wall;
     Ztop = housing_h + top_gap + wall;
-    R    = max(shoulder_fillet, wall);
+    R    = max(shoulder_fillet, wall);                   // sets where the slope sits
+    rs   = shoulder_fillet;                              // the rounding actually applied
     rt   = top_fillet;
     m    = R + rt + 1;                                   // margin so only the real corners get rounded
     low  = skirt_bottom - m;
@@ -154,7 +156,7 @@ module bevel_outer_profile() {
     Zhi  = Ztop + m;
     offset(r = rt) offset(delta = -rt) {
         intersection() {
-            offset(r = R) offset(delta = -R)
+            offset(r = rs) offset(delta = -rs)
                 polygon([
                     [-m, low],
                     [Ro, low],

@@ -34,7 +34,7 @@ The fit is deliberately loose (0.5 mm of space per side) so the cover lifts off 
 - **Infill:** the cover is thick behind the bevel, and that part is filled by your slicer's infill. 10–15% is plenty; more only adds filament and time.
 - **Layer height:** the bevel is a visible face, so 0.16 mm or finer gives it a smoother finish than 0.2 mm.
 - **Brim:** not needed; the flat top gives the cover a first layer about 141 mm wide.
-- **Top edge:** the rounded edge of the top starts on the bed, so its first 2–3 mm overhang at a shallow angle. Print the outer wall slowly there, and expect that band to be a little less clean than the rest.
+- **Top edge:** the edge of the top starts on the bed. Its rounding is kept small (1.5 mm) so that only the first two or three layers overhang at a shallow angle, and it prints cleanly.
 
 ## Changing the design
 
@@ -49,7 +49,7 @@ The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_sp
 | `style` | bevel | `bevel` hugs the spinner inside and has a 45° slope with rounded corners outside. `flow` is the same, but the flat top runs into the side wall in one curve. Both print without supports. `cone` has a thin wall that follows the slope inside and out: lighter, but it needs supports. `flat` is a plain cup that prints without supports but leaves the pockets open to each other. |
 | `wall` | 2 | Wall thickness. |
 | `flow_w` | 12 | `flow` style: how far in from the side wall the curve starts. Wider looks rounder, but the part next to the flat top prints rougher. |
-| `shoulder_fillet`, `top_fillet` | 8, 8 | `bevel` style: rounding of the shoulder and of the edge of the flat top. The top edge sits on the bed when printing, so if its curve prints rough, lower `top_fillet` (1.5 is safe). |
+| `shoulder_fillet`, `top_fillet` | 1.5, 1.5 | `bevel` style: rounding of the shoulder and of the edge of the flat top. The top edge sits on the bed when printing, so a large `top_fillet` (8, say) looks softer but its first few millimetres print rough. |
 | `side_ribs`, `rib_count`, `rib_h` | true, 144, 0.8 | Fine vertical ribs around the side wall, for grip and to hide layer lines: on or off, how many, and how far they stand out. |
 | `grip` | none | An extra way to lift the cover: `none`, `notches` (two oval finger scoops in the shoulder), `pull` (a dip with a bar in the centre of the top), `ribbon` (two slots for a ribbon loop) or `rim` (an overhanging rim with a groove under it). |
 | `notch_w`, `notch_h`, `notch_drop` | 26, 20, 10 | With `grip = notches`: the width and height of each oval scoop, and how far its centre sits below the flat top. |
