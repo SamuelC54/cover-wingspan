@@ -15,7 +15,7 @@ A 3D-printable lid for the [Spinning Token Storage for Wingspan](https://makerwo
 | [models/generated/test_ring.stl](models/generated/test_ring.stl) | A 6 mm slice of the cover's side wall, to check the fit first | No |
 | [models/generated/cover.stl](models/generated/cover.stl) | The cover | No |
 
-The cover is 184.8 mm across and 67.2 mm tall, so it needs a bed at least 185 mm wide.
+The cover is 185.2 mm across and 67.2 mm tall, so it needs a bed at least 186 mm wide.
 
 ![The cover as it is printed, flat top on the bed](previews/print_layout.png)
 
@@ -26,7 +26,7 @@ The cover is 184.8 mm across and 67.2 mm tall, so it needs a bed at least 185 mm
 
 To take the cover off, put your fingertips into the two notches on opposite sides of the shoulder and lift. Nothing sticks up above the flat top, so the game box still closes over it.
 
-The fit is deliberately loose (0.4 mm of space per side) so the cover lifts off easily. It will not hold the spinner by friction: lifting it takes off the cover only.
+The fit is deliberately loose (0.6 mm of space per side) so the cover lifts off easily. It will not hold the spinner by friction: lifting it takes off the cover only.
 
 ### Slicer notes
 
@@ -43,7 +43,7 @@ The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_sp
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `clearance` | 0.4 | Space between the spinner and the cover wall, per side. 0.2 is snug, 0.1 is a press fit. |
+| `clearance` | 0.6 | Space between the spinner and the cover wall, per side. 0.4 slides but drags, 0.2 is snug, 0.1 is a press fit. |
 | `base_gap` | 2 | Space between the base piece and the spinner above it. Measure yours once assembled. |
 | `cover_base` | true | Turn off to cover the spinner only, not the base under it. |
 | `style` | bevel | `bevel` hugs the spinner inside with a 45° bevel outside, and prints without supports. `cone` has a thin wall that follows the slope inside and out: lighter, but it needs supports. `flat` is a plain cup that prints without supports but leaves the pockets open to each other. |
