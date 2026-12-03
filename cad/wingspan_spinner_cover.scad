@@ -12,7 +12,7 @@ part = "cover"; // [cover, test_ring]
 // "bevel": hugs the housing inside, 45-degree bevel outside, prints top-down without supports.
 // "cone":  hugs the housing with a thin wall everywhere; lightest, but needs supports.
 // "flat":  a plain cup that prints without supports, but leaves the pockets open to each other.
-style = "flow"; // [flow, bevel, cone, flat]
+style = "bevel"; // [bevel, flow, cone, flat]
 // Lay the piece out as it should be printed (off = assembled view)
 print_orientation = true;
 // Show the housing as a ghost in the assembled view to check the fit
