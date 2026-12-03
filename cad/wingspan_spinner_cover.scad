@@ -60,6 +60,14 @@ shoulder_fillet = 8;
 // at a shallow angle, so they can print rough. Lower it (1.5 is safe) if that happens.
 top_fillet = 8;
 
+/* [Side texture] */
+// Fine vertical ribs around the side wall, for grip and to hide layer lines.
+// They stand out less than the lip, so they do not make the cover any wider.
+side_ribs = true;
+// Number of ribs around the cover, and how far they stand out from the wall
+rib_count = 144;
+rib_h = 0.8;
+
 /* [Grip] */
 // How the cover is lifted off. Nothing may stick up above the flat top, or the game box won't close.
 //   "none":    plain cover, held by its sides
@@ -67,7 +75,7 @@ top_fillet = 8;
 //   "notches": two finger notches on opposite sides of the shoulder ("bevel" style only)
 //   "ribbon":  two slots in the top to thread a ribbon loop through
 //   "rim":     the top overhangs as a rim with a groove under it all the way round ("bevel" style only)
-grip = "notches"; // [none, pull, notches, ribbon, rim]
+grip = "none"; // [none, pull, notches, ribbon, rim]
 
 // "pull": radius of the dip at the top face, and of its flat floor (the sides slope at 45 degrees)
 pull_r = 24;
@@ -313,6 +321,11 @@ module notch_cut() {
 }
 
 module cover() {
+    cover_body();
+    if (side_ribs) ribs();
+}
+
+module cover_body() {
     if (grip == "pull") {
         difference() {
             union() { cover_shell(); pull_cup(); }
@@ -334,6 +347,29 @@ module cover() {
     } else {
         cover_shell();
     }
+}
+
+// Ribs around the straight part of the side wall: a wavy outline pulled straight up.
+// They run from the lip up to where the wall starts to curve in, and fade out there at 45 degrees,
+// so printed top-down they grow out of the wall without needing support.
+module ribs() {
+    Ro = housing_r + clearance + wall;
+    z1 = skirt_bottom + (lip_t > 0 ? lip_h : 0);
+    z2 = cone_start_z + top_gap;
+    steps = rib_count * 8;
+    module wavy()
+        polygon([for (i = [0 : steps - 1])
+            let (a = 360 * i / steps, r = Ro - 0.3 + (rib_h + 0.3) * (0.5 + 0.5 * cos(rib_count * a)))
+            [r * cos(a), r * sin(a)]]);
+    if (z2 - rib_h > z1)
+        difference() {
+            union() {
+                translate([0, 0, z1]) linear_extrude(z2 - rib_h - z1) wavy();
+                translate([0, 0, z2 - rib_h]) linear_extrude(rib_h, scale = Ro / (Ro + rib_h)) wavy();
+            }
+            // only the part outside the wall is needed
+            translate([0, 0, z1 - 1]) cylinder(r = Ro - 0.5, h = z2 - z1 + 2);
+        }
 }
 
 // Shown in the assembled view only: the ribbon loop threaded through the two slots
