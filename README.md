@@ -1,10 +1,10 @@
 # Cover for the Wingspan spinning token storage
 
-A 3D-printable lid for the [Spinning Token Storage for Wingspan](https://makerworld.com/en/models/1409358-spinning-token-storage-for-wingspan) on MakerWorld. It slides over the spinner and its base so the tokens stay in their pockets when the game goes back in the box.
+A 3D-printable lid for the [Spinning Token Storage for Wingspan](https://makerworld.com/en/models/1409358-spinning-token-storage-for-wingspan) on MakerWorld. It slides over the top half of the spinner so the tokens stay in their pockets when the game goes back in the box.
 
 **[Open the 3D viewer](https://samuelc54.github.io/cover-wingspan/)** to turn the assembly around and pull it apart in your browser.
 
-![The cover over the spinner, shown see-through](previews/viewer_assembled.png)
+![The cover on the spinner](previews/viewer_assembled.png)
 
 ![The base, spinner and cover pulled apart](previews/viewer_exploded.png)
 
@@ -15,13 +15,13 @@ A 3D-printable lid for the [Spinning Token Storage for Wingspan](https://makerwo
 | [models/generated/test_ring.stl](models/generated/test_ring.stl) | A 6 mm slice of the cover's side wall, to check the fit first | No |
 | [models/generated/cover.stl](models/generated/cover.stl) | The cover | No |
 
-The cover is 185 mm across and 67.2 mm tall, so it needs a bed at least 186 mm wide.
+The cover is 185 mm across and 44.2 mm tall, so it needs a bed at least 186 mm wide.
 
 ![The cover as it is printed, flat top on the bed](previews/print_layout.png)
 
 ## Printing
 
-1. **Print the test ring first.** Slide it down over the spinner and the base. It should drop the whole way under its own weight. If it drags, raise `clearance` in the design and export again.
+1. **Print the test ring first.** Slide it down over the spinner. It should drop under its own weight. If it drags, raise `clearance` in the design and export again.
 2. **Print the cover** as exported, flat top on the bed and open side up, with supports off. Inside it follows the sloped top of the spinner so the pockets stay closed; outside it has a 45° bevel with a finger notch on each side, shaped so that everything prints without supports.
 
 To take the cover off, put your fingertips into the two notches on opposite sides of the shoulder and lift. Nothing sticks up above the flat top, so the game box still closes over it.
@@ -45,7 +45,8 @@ The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_sp
 | --- | --- | --- |
 | `clearance` | 0.5 | Space between the spinner and the cover wall, per side. 0.4 slides but drags, 0.2 is snug, 0.1 is a press fit. |
 | `base_gap` | 2 | Space between the base piece and the spinner above it. Measure yours once assembled. |
-| `cover_base` | true | Turn off to cover the spinner only, not the base under it. |
+| `skirt` | 22 | How far the side wall reaches down the spinner. 22 stops about halfway down the stack; 35 reaches the bottom of the spinner. |
+| `cover_base` | false | Turn on, with `skirt` at 35, to extend the wall over the base piece too, flush with the table. |
 | `style` | bevel | `bevel` hugs the spinner inside with a 45° bevel outside, and prints without supports. `cone` has a thin wall that follows the slope inside and out: lighter, but it needs supports. `flat` is a plain cup that prints without supports but leaves the pockets open to each other. |
 | `wall` | 2 | Wall thickness. |
 | `shoulder_fillet`, `top_fillet` | 8, 8 | Rounding of the cover's shoulder and of the edge of its flat top. The top edge sits on the bed when printing, so if its curve prints rough, lower `top_fillet` (1.5 is safe). |

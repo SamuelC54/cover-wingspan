@@ -24,10 +24,12 @@ clearance = 0.5;
 top_gap = 0.2;
 // Wall and top thickness
 wall = 2.0;
-// How far the skirt reaches down the side of the housing (35 = flush with the housing's bottom)
-skirt = 35;
+// How far the skirt reaches down the side of the housing.
+// 22 = about halfway down the whole stack; 35 = flush with the housing's bottom.
+// Keep it above 10: the housing's rim dips 7 mm between the dividers and the skirt has to cover that.
+skirt = 22;
 // Extend the skirt further down so it also covers the base piece under the housing
-cover_base = true;
+cover_base = false;
 // Height of the base piece up to its rim (measured from ../models/original/base.stl: 8 mm)
 base_h = 8;
 // Gap between the top of the base piece and the bottom of the housing
