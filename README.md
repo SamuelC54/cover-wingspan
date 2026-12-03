@@ -22,18 +22,19 @@ The cover is 184.8 mm across and 67.2 mm tall, so it needs a bed at least 185 mm
 ## Printing
 
 1. **Print the test ring first.** Slide it down over the spinner and the base. It should drop the whole way under its own weight. If it drags, raise `clearance` in the design and export again.
-2. **Print the cover** as exported, flat top on the bed and open side up, with supports off. Inside it follows the sloped top of the spinner so the pockets stay closed; outside it has a 45° bevel and a rim around the top, shaped so that everything prints without supports.
+2. **Print the cover** as exported, flat top on the bed and open side up, with supports off. Inside it follows the sloped top of the spinner so the pockets stay closed; outside it has a 45° bevel with a finger notch on each side, shaped so that everything prints without supports.
 
-To take the cover off, hook your fingers into the groove under the rim of the top, one hand on each side, and lift. Nothing sticks up above the flat top, so the game box still closes over it.
+To take the cover off, put your fingertips into the two notches on opposite sides of the shoulder and lift. Nothing sticks up above the flat top, so the game box still closes over it.
 
 The fit is deliberately loose (0.4 mm of space per side) so the cover lifts off easily. It will not hold the spinner by friction: lifting it takes off the cover only.
 
 ### Slicer notes
 
 - **Supports:** off for both pieces.
-- **Infill:** the cover is thick behind the bevel and the rim, and that part is filled by your slicer's infill. 10–15% is plenty; more only adds filament and time.
+- **Infill:** the cover is thick behind the bevel, and that part is filled by your slicer's infill. 10–15% is plenty; more only adds filament and time.
 - **Layer height:** the bevel is a visible face, so 0.16 mm or finer gives it a smoother finish than 0.2 mm.
-- **Brim:** not needed; the flat top gives the cover a first layer about 170 mm wide.
+- **Brim:** not needed; the flat top gives the cover a first layer about 147 mm wide.
+- **Bridging:** the floor of each notch is printed as a short bridge, about 18 mm across. Default bridge settings are fine; a slightly rough notch floor is hidden from view.
 
 ## Changing the design
 
@@ -47,9 +48,8 @@ The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_sp
 | `style` | bevel | `bevel` hugs the spinner inside with a 45° bevel outside, and prints without supports. `cone` has a thin wall that follows the slope inside and out: lighter, but it needs supports. `flat` is a plain cup that prints without supports but leaves the pockets open to each other. |
 | `wall` | 2 | Wall thickness. |
 | `shoulder_fillet`, `top_fillet` | 8, 1.5 | Rounding of the cover's shoulder and of the edge of its flat top. Keep `top_fillet` small: that edge sits on the bed when printing. |
-| `pull_groove` | true | The rim around the top with the finger groove under it. Turn off for a plain bevel. |
-| `groove_depth` | 10 | How far the rim sticks out over the groove. |
-| `rim_h` | 6 | Thickness of the rim at its outer edge. |
+| `grip` | notches | How the cover is lifted: `notches` (two finger notches in the shoulder), `none` (plain), `pull` (a dip with a bar in the centre of the top), `ribbon` (two slots for a ribbon loop) or `rim` (an overhanging rim with a groove under it). Only `notches` has been checked closely. |
+| `notch_w`, `notch_depth` | 30, 7 | Width of each notch and how far the ledge your fingers pull on goes in. |
 
 On Windows, `powershell -File scripts\export.ps1` re-exports the STL files and the preview images. It expects OpenSCAD in `C:\Program Files\OpenSCAD`. On other systems, set `part` to `cover` or `test_ring` in OpenSCAD and export each one.
 

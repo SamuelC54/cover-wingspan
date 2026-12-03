@@ -46,16 +46,39 @@ shoulder_fillet = 8;
 // so keep it small or the first layers of the curve print rough.
 top_fillet = 1.5;
 
-/* [Finger groove] */
-// "bevel" style: the top overhangs as a rim, leaving a groove under it to hook your fingers in
-// and lift the cover. Nothing sticks up above the flat top.
-pull_groove = true;
-// How far the rim sticks out over the groove
+/* [Grip] */
+// How the cover is lifted off. Nothing may stick up above the flat top, or the game box won't close.
+//   "none":    plain cover, held by its sides
+//   "pull":    a dip in the centre of the top with a bar across it to hook a finger under
+//   "notches": two finger notches on opposite sides of the shoulder ("bevel" style only)
+//   "ribbon":  two slots in the top to thread a ribbon loop through
+//   "rim":     the top overhangs as a rim with a groove under it all the way round ("bevel" style only)
+grip = "notches"; // [none, pull, notches, ribbon, rim]
+
+// "pull": radius of the dip at the top face, and of its flat floor (the sides slope at 45 degrees)
+pull_r = 24;
+pull_floor_r = 8;
+// "pull": width and depth of the bar, and thickness of the shell that hangs into the centre bowl
+pull_bar_w = 9;
+pull_bar_h = 5;
+pull_wall = 1.6;
+
+// "notches": width, how far the ledge your fingers pull on goes in, and the thickness left above it
+notch_w = 30;
+notch_depth = 7;
+notch_lip = 4;
+
+// "ribbon": slot length and width, and the distance between the two slots
+ribbon_w = 16;
+ribbon_slot = 3;
+ribbon_gap = 18;
+
+// "rim": how far the rim sticks out over the groove
 groove_depth = 10;
-// Thickness of the rim at its outer edge, and how much of that edge is straight
+// "rim": thickness of the rim at its outer edge, and how much of that edge is straight
 rim_h = 6;
 rim_edge = 2;
-// The underside of the rim slopes up towards the inside by this angle, so fingers hook in
+// "rim": the underside slopes up towards the inside by this angle, so fingers hook in
 groove_undercut = 10;
 
 /* [Housing measurements] */
@@ -118,7 +141,7 @@ module bevel_outer_profile() {
                 ]);
             translate([-m, low]) square([Ro + m + 1, Ztop - low]);
         }
-        if (pull_groove) rim_profile(Ro + zb, Ztop, m);
+        if (grip == "rim") rim_profile(Ro + zb, Ztop, m);
     }
 }
 
@@ -151,7 +174,7 @@ module skirt_bevels() {
     }
 }
 
-module cover() {
+module cover_shell() {
     rotate_extrude()
         intersection() {
             difference() {
@@ -166,6 +189,96 @@ module cover() {
             translate([0, skirt_bottom])
                 square([housing_r + clearance + wall + 1, housing_h + wall + skirt + base_drop + 2]);
         }
+}
+
+// --- "pull": dip in the top with a bar across it -------------------------------------------
+// The dip is a cone with 45-degree sides so that, printed top-down, it closes over without supports.
+module pull_dip_profile() {
+    polygon([
+        [0, cover_top + 1],
+        [pull_r, cover_top + 1],
+        [pull_r, cover_top],
+        [pull_floor_r, cover_top - (pull_r - pull_floor_r)],
+        [0, cover_top - (pull_r - pull_floor_r)],
+    ]);
+}
+module pull_dip() { rotate_extrude() pull_dip_profile(); }
+// the dip plus the shell around it, cut off at the top face
+module pull_cup() {
+    rotate_extrude()
+        intersection() {
+            offset(delta = pull_wall) pull_dip_profile();
+            translate([0, cover_top - pull_r - 10]) square([pull_r + 10, pull_r + 10]);
+        }
+}
+// half-round bar, flat side flush with the top
+module pull_bar() {
+    r = pull_bar_w / 2;
+    intersection() {
+        translate([0, 0, cover_top - pull_bar_h + r])
+            rotate([0, 90, 0]) cylinder(r = r, h = 2 * pull_r + 10, center = true, $fn = 64);
+        translate([0, 0, cover_top - 50]) cylinder(r = pull_r + 10, h = 50);
+        pull_cup();
+    }
+}
+
+// --- "notches": two finger notches in the thick shoulder ------------------------------------
+// Each is a scoop cut in from the side. Its floor runs parallel to the sloped ceiling of the cavity
+// underneath, a full wall thickness above it, so the notch is as tall as the cover allows.
+// The floor's two long corners are cut at 45 degrees so that, printed top-down, the printer only
+// has to bridge a short flat span between them.
+module notch_cut() {
+    Ro    = housing_r + clearance + wall;
+    K     = Ro + cone_start_z + top_gap + max(shoulder_fillet, wall) * (sqrt(2) - 1);  // r + z on the slope
+    slope = (housing_h - cone_start_z) / (housing_r - top_r);   // of the cavity's ceiling
+    zl    = cover_top - notch_lip;                 // ledge the fingers pull on
+    rb    = K - zl - notch_depth;                  // back wall
+    // floor height at the back wall: the cavity ceiling there, plus a wall measured square to it
+    zf    = cone_start_z + top_gap + (housing_r + clearance - rb) * slope + wall * sqrt(1 + slope * slope);
+    c     = min(6, (zl - zf) * 0.7);
+    ro    = Ro + 5;
+    module slab(width, lift)
+        rotate([90, 0, 0]) linear_extrude(width, center = true)
+            polygon([[rb, zl], [ro, zl], [ro, zf + lift - (ro - rb) * slope], [rb, zf + lift]]);
+    hull() {
+        slab(notch_w, c);
+        slab(notch_w - 2 * c, 0);
+    }
+}
+
+module cover() {
+    if (grip == "pull") {
+        difference() {
+            union() { cover_shell(); pull_cup(); }
+            pull_dip();
+        }
+        pull_bar();
+    } else if (grip == "notches" && style == "bevel") {
+        difference() {
+            cover_shell();
+            for (a = [0, 180]) rotate(a) notch_cut();
+        }
+    } else if (grip == "ribbon") {
+        difference() {
+            cover_shell();
+            for (sx = [-1, 1])
+                translate([sx * ribbon_gap / 2, 0, cover_top - wall / 2])
+                    cube([ribbon_slot, ribbon_w, wall + 2], center = true);
+        }
+    } else {
+        cover_shell();
+    }
+}
+
+// Shown in the assembled view only: the ribbon loop threaded through the two slots
+module ribbon_preview() {
+    color("orange") translate([0, 0, cover_top])
+        rotate([90, 0, 0]) linear_extrude(ribbon_w - 2, center = true)
+            difference() {
+                scale([1, 1.6]) circle(d = ribbon_gap + 1, $fn = 64);
+                scale([1, 1.7]) circle(d = ribbon_gap - 1, $fn = 64);
+                translate([-50, -100]) square([100, 100]);
+            }
 }
 
 module housing() {
@@ -200,5 +313,6 @@ if (part == "test_ring") {
     cover_for_print();
 } else {
     if (show_housing) %housing();
+    if (grip == "ribbon") ribbon_preview();
     cover();
 }
