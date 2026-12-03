@@ -7,10 +7,12 @@
 // Which piece to produce.
 // "test_ring" is a thin slice of the skirt to check the clearance before printing the whole cover.
 part = "cover"; // [cover, test_ring]
+// "flow":  hugs the housing inside; outside, the flat top flows into the side wall in one curve.
+//          Prints top-down without supports.
 // "bevel": hugs the housing inside, 45-degree bevel outside, prints top-down without supports.
 // "cone":  hugs the housing with a thin wall everywhere; lightest, but needs supports.
 // "flat":  a plain cup that prints without supports, but leaves the pockets open to each other.
-style = "bevel"; // [bevel, cone, flat]
+style = "flow"; // [flow, bevel, cone, flat]
 // Lay the piece out as it should be printed (off = assembled view)
 print_orientation = true;
 // Show the housing as a ghost in the assembled view to check the fit
@@ -47,6 +49,10 @@ skirt_bevel = 0.6;
 // It adds twice its thickness to the cover's diameter.
 lip_t = 1.0;
 lip_h = 4;
+// "flow" style: how far in from the side wall the curve starts on the flat top. The curve is a quarter
+// ellipse this wide and as tall as the sloped part of the housing. Wider looks rounder, but the part
+// of the curve next to the flat top is shallower than 45 degrees and prints rougher the wider it is.
+flow_w = 12;
 // "bevel" style: radius of the rounded shoulder between the side wall and the 45-degree slope
 shoulder_fillet = 8;
 // "bevel" style: radius on the edge of the flat top, matched to the shoulder.
@@ -71,13 +77,17 @@ pull_bar_w = 9;
 pull_bar_h = 5;
 pull_wall = 1.6;
 
-// "notches": width at the back, how far the ledge your fingers pull on goes in, and the thickness left above it
-notch_w = 34;
-notch_depth = 7;
+// "notches": width, how far the scoop goes in at its top, and the thickness left above it
+notch_w = 36;
+notch_depth = 8;
 notch_lip = 4;
 // "notches": radius of the rounded back corners, and how much each side opens outwards (degrees)
-notch_round = 11;
+notch_round = 12;
 notch_splay = 18;
+// "notches": seen from the front the top of each scoop is an arch of this radius (0 = straight top)
+notch_arch = 22;
+// "notches": radius of the curve where the top of the scoop meets its back wall
+notch_fillet = 3;
 
 // "ribbon": slot length and width, and the distance between the two slots
 ribbon_w = 16;
@@ -174,6 +184,27 @@ module rim_profile(K, Ztop, m) {
     ]);
 }
 
+// Outside of the "flow" style: flat top, then a quarter ellipse down to the side wall, which it
+// meets level with the corner of the cavity so the wall never gets thinner than it should.
+function flow_cz() = cone_start_z + top_gap;
+function flow_b()  = housing_h + top_gap + wall - flow_cz();
+module flow_outer_profile() {
+    Ro   = housing_r + clearance + wall;
+    Ztop = housing_h + top_gap + wall;
+    polygon(concat(
+        [[0, skirt_bottom - 1], [Ro, skirt_bottom - 1]],
+        [for (t = [0 : 2 : 90]) [Ro - flow_w + flow_w * cos(t), flow_cz() + flow_b() * sin(t)]],
+        [[0, Ztop]]
+    ));
+}
+
+// radius of the cover's outside at height z, on the curved or sloped part
+function outer_r_at(z) =
+    let (Ro = housing_r + clearance + wall)
+    style == "flow"
+        ? Ro - flow_w + flow_w * sqrt(max(0, 1 - pow((z - flow_cz()) / flow_b(), 2)))
+        : Ro + cone_start_z + top_gap + max(shoulder_fillet, wall) * (sqrt(2) - 1) - z;
+
 // Triangles that cut a bevel on the outer and inner lower edge of the skirt
 module skirt_bevels(outer = true) {
     b  = skirt_bevel;
@@ -213,7 +244,8 @@ module cover_shell() {
         intersection() {
             difference() {
                 union() {
-                    if (style == "bevel")     bevel_outer_profile();
+                    if (style == "flow")      flow_outer_profile();
+                    else if (style == "bevel") bevel_outer_profile();
                     else if (!ease_cover)     offset(delta = wall) cavity_profile();
                     else if (style == "cone") offset(r = wall) cavity_profile();
                     else                      offset(delta = wall, chamfer = true) cavity_profile();
@@ -261,34 +293,45 @@ module pull_bar() {
 }
 
 // --- "notches": two finger scoops in the thick shoulder --------------------------------------
-// Seen from above each scoop has a rounded back and sides that open outwards. Its floor runs parallel
-// to the sloped ceiling of the cavity underneath, a full wall thickness above it, so the scoop is as
-// tall as the cover allows. The floor's edge is cut at 45 degrees all round so that, printed top-down,
-// the printer only has to bridge a short flat span in the middle.
+// Each scoop is rounded every way you look at it: from above it has a rounded back and sides that
+// open outwards; from the front its top is an arch; and the top curves into the back wall.
+// Its floor runs parallel to the sloped ceiling of the cavity underneath, a full wall thickness above
+// it, so the scoop is as tall as the cover allows. The floor's edge is cut at 45 degrees all round so
+// that, printed top-down, the printer only has to bridge a short flat span in the middle.
 module notch_cut() {
     Ro    = housing_r + clearance + wall;
-    K     = Ro + cone_start_z + top_gap + max(shoulder_fillet, wall) * (sqrt(2) - 1);  // r + z on the slope
     slope = (housing_h - cone_start_z) / (housing_r - top_r);   // of the cavity's ceiling
-    zl    = cover_top - notch_lip;                 // ledge the fingers pull on
-    rb    = K - zl - notch_depth;                  // back wall
+    zl    = cover_top - notch_lip;                 // highest point of the scoop
+    rb    = outer_r_at(zl) - notch_depth;          // back wall
     // floor height at the back wall: the cavity ceiling there, plus a wall measured square to it
     zf    = cone_start_z + top_gap + (housing_r + clearance - rb) * slope + wall * sqrt(1 + slope * slope);
-    c     = min(6, (zl - zf) * 0.7);
+    c     = min(6, (zl - zf) * 0.5);
     ro    = Ro + lip_t + 30;
     rc    = min(notch_round, notch_w / 2 - 0.5);
+    rf    = min(notch_fillet, (zl - zf) / 2);
     // outline seen from above, optionally shrunk
     module outline(inset) {
         e = (ro - rb) * tan(notch_splay);
         offset(delta = -inset) offset(r = rc) offset(delta = -rc)
             polygon([[rb, -notch_w / 2], [ro, -notch_w / 2 - e], [ro, notch_w / 2 + e], [rb, notch_w / 2]]);
     }
-    // everything between the ledge and the sloped floor, the floor raised by lift
+    // side view: everything between the top and the sloped floor (raised by lift), top-back corner rounded
     module band(lift)
         rotate([90, 0, 0]) linear_extrude(400, center = true)
-            polygon([[rb - 1, zl], [ro, zl], [ro, zf + lift - (ro - rb) * slope], [rb - 1, zf + lift + slope]]);
+            hull() {
+                translate([rb + rf, zl - rf]) circle(r = rf, $fn = 48);
+                polygon([[rb, zl - rf], [ro, zl], [ro, zf + lift - (ro - rb) * slope], [rb, zf + lift]]);
+            }
+    // front view: the arch over the top
+    module arch()
+        if (notch_arch > 0)
+            rotate([90, 0, 90]) linear_extrude(400, center = true)
+                translate([0, zl - notch_arch]) circle(r = notch_arch, $fn = 120);
+        else
+            translate([-200, -200, -200]) cube(400);
     hull() {
-        intersection() { band(c); linear_extrude(200) outline(0); }
-        intersection() { band(0); linear_extrude(200) outline(c); }
+        intersection() { band(c); linear_extrude(200) outline(0); arch(); }
+        intersection() { band(0); linear_extrude(200) outline(c); arch(); }
     }
 }
 
@@ -299,7 +342,7 @@ module cover() {
             pull_dip();
         }
         pull_bar();
-    } else if (grip == "notches" && style == "bevel") {
+    } else if (grip == "notches" && (style == "flow" || style == "bevel")) {
         difference() {
             cover_shell();
             for (a = [0, 180]) rotate(a) notch_cut();
