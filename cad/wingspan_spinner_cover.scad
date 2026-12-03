@@ -77,17 +77,11 @@ pull_bar_w = 9;
 pull_bar_h = 5;
 pull_wall = 1.6;
 
-// "notches": width, how far the scoop goes in at its top, and the thickness left above it
-notch_w = 36;
-notch_depth = 8;
-notch_lip = 4;
-// "notches": radius of the rounded back corners, and how much each side opens outwards (degrees)
-notch_round = 12;
-notch_splay = 18;
-// "notches": seen from the front the top of each scoop is an arch of this radius (0 = straight top)
-notch_arch = 22;
-// "notches": radius of the curve where the top of the scoop meets its back wall
-notch_fillet = 3;
+// "notches": each scoop is a smooth oval dish. Its width around the cover, its height up the slope,
+// and how far its centre sits below the flat top.
+notch_w = 26;
+notch_h = 20;
+notch_drop = 10;
 
 // "ribbon": slot length and width, and the distance between the two slots
 ribbon_w = 16;
@@ -293,45 +287,28 @@ module pull_bar() {
 }
 
 // --- "notches": two finger scoops in the thick shoulder --------------------------------------
-// Each scoop is rounded every way you look at it: from above it has a rounded back and sides that
-// open outwards; from the front its top is an arch; and the top curves into the back wall.
-// Its floor runs parallel to the sloped ceiling of the cavity underneath, a full wall thickness above
-// it, so the scoop is as tall as the cover allows. The floor's edge is cut at 45 degrees all round so
-// that, printed top-down, the printer only has to bridge a short flat span in the middle.
+// Each scoop is one smooth oval dish: a stretched ball centred on the cover's surface. The half of
+// the dish above its centre curves back under the surface, which is what fingers pull up against.
+// The deepest part is cut flat, parallel to the sloped ceiling of the cavity underneath and a full
+// wall thickness above it. Printed top-down that flat is a short bridge and the rest needs no support.
 module notch_cut() {
     Ro    = housing_r + clearance + wall;
     slope = (housing_h - cone_start_z) / (housing_r - top_r);   // of the cavity's ceiling
-    zl    = cover_top - notch_lip;                 // highest point of the scoop
-    rb    = outer_r_at(zl) - notch_depth;          // back wall
-    // floor height at the back wall: the cavity ceiling there, plus a wall measured square to it
-    zf    = cone_start_z + top_gap + (housing_r + clearance - rb) * slope + wall * sqrt(1 + slope * slope);
-    c     = min(6, (zl - zf) * 0.5);
-    ro    = Ro + lip_t + 30;
-    rc    = min(notch_round, notch_w / 2 - 0.5);
-    rf    = min(notch_fillet, (zl - zf) / 2);
-    // outline seen from above, optionally shrunk
-    module outline(inset) {
-        e = (ro - rb) * tan(notch_splay);
-        offset(delta = -inset) offset(r = rc) offset(delta = -rc)
-            polygon([[rb, -notch_w / 2], [ro, -notch_w / 2 - e], [ro, notch_w / 2 + e], [rb, notch_w / 2]]);
-    }
-    // side view: everything between the top and the sloped floor (raised by lift), top-back corner rounded
-    module band(lift)
+    rs    = notch_h / 2;
+    zc    = cover_top - notch_drop;
+    rc    = outer_r_at(zc);
+    // lowest allowed floor at radius r: the cavity ceiling plus a wall measured square to it
+    function floor_z(r) = cone_start_z + top_gap + (housing_r + clearance - r) * slope + wall * sqrt(1 + slope * slope);
+    // For printing, the dish's walls should not lean past 45 degrees before the flat floor starts.
+    // That happens this far below the centre, so the floor is raised to there if it would be lower.
+    k    = notch_w / notch_h;
+    lift = max(0, (zc - floor_z(rc)) - rs / sqrt(k * k + 1));
+    r0 = rc - rs - 5;
+    r1 = Ro + lip_t + 30;
+    intersection() {
+        translate([rc, 0, zc]) scale([1, k, 1]) sphere(r = rs, $fn = 96);
         rotate([90, 0, 0]) linear_extrude(400, center = true)
-            hull() {
-                translate([rb + rf, zl - rf]) circle(r = rf, $fn = 48);
-                polygon([[rb, zl - rf], [ro, zl], [ro, zf + lift - (ro - rb) * slope], [rb, zf + lift]]);
-            }
-    // front view: the arch over the top
-    module arch()
-        if (notch_arch > 0)
-            rotate([90, 0, 90]) linear_extrude(400, center = true)
-                translate([0, zl - notch_arch]) circle(r = notch_arch, $fn = 120);
-        else
-            translate([-200, -200, -200]) cube(400);
-    hull() {
-        intersection() { band(c); linear_extrude(200) outline(0); arch(); }
-        intersection() { band(0); linear_extrude(200) outline(c); arch(); }
+            polygon([[r0, floor_z(r0) + lift], [r1, floor_z(r1) + lift], [r1, zc + rs + 5], [r0, zc + rs + 5]]);
     }
 }
 
