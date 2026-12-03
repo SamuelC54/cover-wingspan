@@ -1,17 +1,17 @@
-// Cover (lid) for "Wingspan Spinner Main Housing", in two pieces: cover + glue-on handle
+// Cover (lid) for "Wingspan Spinner Main Housing": one piece, with a finger groove under the rim of its top
 // Dimensions measured from ../models/original/housing.stl (the spinner's main housing):
 //   outer diameter 180 mm, total height 55 mm,
 //   straight wall up to z = 35, then a cone up to the centre ring (r = 45) at z = 55.
 
 /* [Output] */
-// Which piece to produce (export "cover" and "handle" separately, or "both" on one plate).
+// Which piece to produce.
 // "test_ring" is a thin slice of the skirt to check the clearance before printing the whole cover.
-part = "both"; // [both, cover, handle, test_ring]
+part = "cover"; // [cover, test_ring]
 // "bevel": hugs the housing inside, 45-degree bevel outside, prints top-down without supports.
 // "cone":  hugs the housing with a thin wall everywhere; lightest, but needs supports.
 // "flat":  a plain cup that prints without supports, but leaves the pockets open to each other.
 style = "bevel"; // [bevel, cone, flat]
-// Lay the pieces out as they should be printed (off = assembled view)
+// Lay the piece out as it should be printed (off = assembled view)
 print_orientation = true;
 // Show the housing as a ghost in the assembled view to check the fit
 show_housing = false;
@@ -45,25 +45,18 @@ shoulder_fillet = 8;
 // "bevel" style: radius on the edge of the flat top. That edge sits on the bed when printing,
 // so keep it small or the first layers of the curve print rough.
 top_fillet = 1.5;
-// Rounding radius of the handle's edges
-handle_round = 1.2;
 
-/* [Handle] */
-// Radius of the stem and of the grip on top of it
-handle_stem_r = 6;
-handle_grip_r = 11;
-// Height of the handle above the cover
-handle_h = 14;
-// Radius of the peg under the handle that goes into the guide hole
-peg_r = 4;
-// Groove across the top of the handle that keeps an elastic band in place when it is looped
-// over the cover and under the base to hold everything shut
-elastic_groove = true;
-// Width and depth of that groove
-groove_w = 4;
-groove_d = 1.5;
-// Gap between peg and guide hole, per side (room for glue)
-peg_clearance = 0.15;
+/* [Finger groove] */
+// "bevel" style: the top overhangs as a rim, leaving a groove under it to hook your fingers in
+// and lift the cover. Nothing sticks up above the flat top.
+pull_groove = true;
+// How far the rim sticks out over the groove
+groove_depth = 10;
+// Thickness of the rim at its outer edge, and how much of that edge is straight
+rim_h = 6;
+rim_edge = 2;
+// The underside of the rim slopes up towards the inside by this angle, so fingers hook in
+groove_undercut = 10;
 
 /* [Housing measurements] */
 housing_r     = 90;   // outer radius
@@ -113,7 +106,7 @@ module bevel_outer_profile() {
     low  = skirt_bottom - m;
     zb   = cone_start_z + top_gap + R * (sqrt(2) - 1);   // where skirt and slope would meet
     Zhi  = Ztop + m;
-    offset(r = rt) offset(delta = -rt)
+    offset(r = rt) offset(delta = -rt) {
         intersection() {
             offset(r = R) offset(delta = -R)
                 polygon([
@@ -125,6 +118,26 @@ module bevel_outer_profile() {
                 ]);
             translate([-m, low]) square([Ro + m + 1, Ztop - low]);
         }
+        if (pull_groove) rim_profile(Ro + zb, Ztop, m);
+    }
+}
+
+// Rim around the flat top. K is r + z along the 45-degree slope it grows out of.
+// Seen as printed (top face on the bed) it widens at 45 degrees, runs straight, then steps back in:
+// that step is the underside your fingers pull on, and it needs no support.
+module rim_profile(K, Ztop, m) {
+    zl = Ztop - rim_h;                       // height of the rim's lower outer edge
+    re = min(K - zl + groove_depth, housing_r + clearance + wall);   // rim radius, never wider than the cover
+    d  = re - (K - zl);                      // actual overhang
+    s  = d / (1 - tan(groove_undercut));     // horizontal run of the sloped underside back to the slope
+    polygon([
+        [-m, Ztop],
+        [re - (rim_h - rim_edge), Ztop],
+        [re, zl + rim_edge],
+        [re, zl],
+        [re - s, zl + s * tan(groove_undercut)],
+        [-m, zl + s * tan(groove_undercut)],
+    ]);
 }
 
 // Triangles that cut a bevel on the outer and inner lower edge of the skirt
@@ -138,69 +151,21 @@ module skirt_bevels() {
     }
 }
 
-// Cover with a guide hole through the centre of the top for the handle's peg
 module cover() {
-    difference() {
-        rotate_extrude()
-            intersection() {
-                difference() {
-                    if (style == "bevel")     bevel_outer_profile();
-                    else if (!ease_cover)     offset(delta = wall) cavity_profile();
-                    else if (style == "cone") offset(r = wall) cavity_profile();
-                    else                      offset(delta = wall, chamfer = true) cavity_profile();
-                    cavity_profile();
-                    skirt_bevels();
-                }
-                // keep only the positive-radius half, above the skirt's lower edge
-                translate([0, skirt_bottom])
-                    square([housing_r + clearance + wall + 1, housing_h + wall + skirt + base_drop + 2]);
-            }
-        translate([0, 0, cover_top - wall - 1])
-            cylinder(r = peg_r + peg_clearance, h = wall + 2);
-    }
-}
-
-// Handle, base at z = 0, peg hanging below. The stem flares out at 45 degrees into the grip.
-module knob() {
-    flare = handle_grip_r - handle_stem_r;
-    e = handle_round;
-    difference() {
-        knob_body(flare, e);
-        // round-bottomed channel straight across the top of the grip
-        if (elastic_groove)
-            hull() for (dz = [0, 10])
-                translate([0, 0, handle_h - groove_d + groove_w / 2 + dz])
-                    rotate([90, 0, 0])
-                        cylinder(d = groove_w, h = 2 * handle_grip_r + 2, center = true, $fn = 48);
-    }
-}
-
-module knob_body(flare, e) {
-    rotate_extrude() {
-        // body: drawn mirrored and extended below z = 0 so only the visible edges get rounded
+    rotate_extrude()
         intersection() {
-            offset(r = e) offset(delta = -e)
-                polygon([
-                    [-handle_stem_r, -5],
-                    [handle_stem_r, -5],
-                    [handle_stem_r, handle_h - flare - 3],
-                    [handle_grip_r, handle_h - 3],
-                    [handle_grip_r, handle_h],
-                    [-handle_grip_r, handle_h],
-                    [-handle_grip_r, handle_h - 3],
-                    [-handle_stem_r, handle_h - flare - 3],
-                ]);
-            square([handle_grip_r + 1, handle_h + 1]);
+            difference() {
+                if (style == "bevel")     bevel_outer_profile();
+                else if (!ease_cover)     offset(delta = wall) cavity_profile();
+                else if (style == "cone") offset(r = wall) cavity_profile();
+                else                      offset(delta = wall, chamfer = true) cavity_profile();
+                cavity_profile();
+                skirt_bevels();
+            }
+            // keep only the positive-radius half, above the skirt's lower edge
+            translate([0, skirt_bottom])
+                square([housing_r + clearance + wall + 1, housing_h + wall + skirt + base_drop + 2]);
         }
-        // peg, with a small bevel on its tip to find the hole easily
-        polygon([
-            [0, -wall],
-            [peg_r - 0.4, -wall],
-            [peg_r, -wall + 0.4],
-            [peg_r, 0.01],
-            [0, 0.01],
-        ]);
-    }
 }
 
 module housing() {
@@ -219,11 +184,6 @@ module cover_for_print() {
         translate([0, 0, -skirt_bottom]) cover();
 }
 
-// Grip face on the bed, peg pointing up: no overhangs, no supports
-module knob_for_print() {
-    translate([0, 0, handle_h]) rotate([180, 0, 0]) knob();
-}
-
 // The lowest few millimetres of the skirt on its own: same inner diameter, wall and bevels as the cover
 module test_ring() {
     translate([0, 0, -skirt_bottom])
@@ -237,12 +197,8 @@ module test_ring() {
 if (part == "test_ring") {
     test_ring();
 } else if (print_orientation) {
-    if (part != "handle") cover_for_print();
-    if (part != "cover")
-        translate([part == "both" ? housing_r + clearance + wall + handle_grip_r + 10 : 0, 0, 0])
-            knob_for_print();
+    cover_for_print();
 } else {
     if (show_housing) %housing();
-    if (part != "handle") cover();
-    if (part != "cover") translate([0, 0, cover_top]) knob();
+    cover();
 }

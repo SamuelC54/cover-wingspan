@@ -7,7 +7,7 @@ $scad = Join-Path $root 'cad\wingspan_spinner_cover.scad'
 $out  = Join-Path $root 'models\generated'
 $img  = Join-Path $root 'previews'
 
-foreach ($part in 'cover', 'handle', 'test_ring') {
+foreach ($part in 'cover', 'test_ring') {
     Write-Host "Exporting $part.stl"
     & $openscad -o (Join-Path $out "$part.stl") -D "part=\`"$part\`"" $scad
 }

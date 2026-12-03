@@ -7,14 +7,12 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import baseUrl from '../../models/original/base.stl?url';
 import housingUrl from '../../models/original/housing.stl?url';
 import coverUrl from '../../models/generated/cover.stl?url';
-import handleUrl from '../../models/generated/handle.stl?url';
 import testRingUrl from '../../models/generated/test_ring.stl?url';
 
 // All placement numbers are in millimetres, in the STL convention (Z up).
 // They mirror the values in ../../cad/wingspan_spinner_cover.scad.
 const BASE_H = 8 + 2; // base piece height + 2 mm gap: housing bottom sits this far above the base's bottom
 const COVER_TOP = 55 + 0.2 + 2; // housing height + top gap + wall, relative to the housing's bottom
-const HANDLE_H = 14;
 
 interface Part {
   name: string;
@@ -22,7 +20,7 @@ interface Part {
   color: number;
   /** Moves the raw STL so its axis is at the origin (applied to the geometry). */
   centre: [number, number, number];
-  /** Flip upside down (the cover and handle are exported in their print orientation, top face down). */
+  /** Flip upside down (the cover is exported in its print orientation, top face down). */
   flip?: boolean;
   /** Assembled position along Z. */
   z: number;
@@ -42,16 +40,6 @@ const allParts: Part[] = [
   { name: 'Housing', url: housingUrl, color: 0x3fa796, centre: [-128, -128, 0], z: BASE_H, explode: 45 },
   // exported top-down (its flat top on the bed), so it is flipped and hung from its top face
   { name: 'Cover', url: coverUrl, color: 0x4a86d4, centre: [0, 0, 0], flip: true, z: BASE_H + COVER_TOP, explode: 130 },
-  {
-    name: 'Handle',
-    url: handleUrl,
-    color: 0xe0863a,
-    centre: [0, 0, 0],
-    flip: true,
-    // printed grip-down with its base at z = HANDLE_H; flipped, that base must land on the cover's top
-    z: BASE_H + COVER_TOP + HANDLE_H,
-    explode: 165,
-  },
   // Clearance test ring: sits where the cover's lower edge goes, so it starts hidden. Only with ?debug.
   {
     debugOnly: true,
@@ -168,7 +156,6 @@ async function loadAll(): Promise<void> {
 const downloadsEl = document.querySelector<HTMLDivElement>('#downloads')!;
 const downloads: [label: string, url: string, fileName: string][] = [
   ['Cover', coverUrl, 'wingspan_cover.stl'],
-  ['Handle', handleUrl, 'wingspan_cover_handle.stl'],
 ];
 if (debug) downloads.push(['Test ring', testRingUrl, 'wingspan_cover_test_ring.stl']);
 for (const [label, url, fileName] of downloads) {
