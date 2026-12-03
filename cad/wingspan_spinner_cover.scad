@@ -43,6 +43,10 @@ test_ring_h = 6;
 ease_cover = true;
 // Bevel on the skirt's lower edge, outside and inside (the inside one helps the cover slide on)
 skirt_bevel = 0.6;
+// Thicker rounded lip around the lower edge: how far it stands out from the wall (0 = no lip) and its height.
+// It adds twice its thickness to the cover's diameter.
+lip_t = 1.0;
+lip_h = 4;
 // "bevel" style: radius of the rounded shoulder between the side wall and the 45-degree slope
 shoulder_fillet = 8;
 // "bevel" style: radius on the edge of the flat top, matched to the shoulder.
@@ -67,10 +71,13 @@ pull_bar_w = 9;
 pull_bar_h = 5;
 pull_wall = 1.6;
 
-// "notches": width, how far the ledge your fingers pull on goes in, and the thickness left above it
-notch_w = 30;
+// "notches": width at the back, how far the ledge your fingers pull on goes in, and the thickness left above it
+notch_w = 34;
 notch_depth = 7;
 notch_lip = 4;
+// "notches": radius of the rounded back corners, and how much each side opens outwards (degrees)
+notch_round = 11;
+notch_splay = 18;
 
 // "ribbon": slot length and width, and the distance between the two slots
 ribbon_w = 16;
@@ -168,30 +175,57 @@ module rim_profile(K, Ztop, m) {
 }
 
 // Triangles that cut a bevel on the outer and inner lower edge of the skirt
-module skirt_bevels() {
+module skirt_bevels(outer = true) {
     b  = skirt_bevel;
     Ri = housing_r + clearance;
     Ro = Ri + wall;
     if (b > 0) {
-        polygon([[Ro - b, skirt_bottom - 0.01], [Ro + 0.01, skirt_bottom - 0.01], [Ro + 0.01, skirt_bottom + b]]);
+        if (outer)
+            polygon([[Ro - b, skirt_bottom - 0.01], [Ro + 0.01, skirt_bottom - 0.01], [Ro + 0.01, skirt_bottom + b]]);
         polygon([[Ri + b, skirt_bottom - 0.01], [Ri - 0.01, skirt_bottom - 0.01], [Ri - 0.01, skirt_bottom + b]]);
     }
+}
+
+// Lip around the lower edge. Seen as printed (open side up) it flares out at 45 degrees, so no supports.
+module lip_profile() {
+    Ro = housing_r + clearance + wall;
+    polygon([
+        [Ro - 0.5, skirt_bottom],
+        [Ro + lip_t, skirt_bottom],
+        [Ro + lip_t, skirt_bottom + lip_h],
+        [Ro, skirt_bottom + lip_h + lip_t],
+        [Ro - 0.5, skirt_bottom + lip_h + lip_t],
+    ]);
+}
+// what to cut away to round the lip's lower outer corner
+module lip_round() {
+    Ro = housing_r + clearance + wall;
+    rr = min(lip_t + wall - skirt_bevel - 0.4, lip_h) * 0.6;
+    translate([Ro + lip_t - rr, skirt_bottom])
+        difference() {
+            translate([0, -0.01]) square([rr + 0.01, rr + 0.01]);
+            translate([0, rr]) circle(r = rr, $fn = 48);
+        }
 }
 
 module cover_shell() {
     rotate_extrude()
         intersection() {
             difference() {
-                if (style == "bevel")     bevel_outer_profile();
-                else if (!ease_cover)     offset(delta = wall) cavity_profile();
-                else if (style == "cone") offset(r = wall) cavity_profile();
-                else                      offset(delta = wall, chamfer = true) cavity_profile();
+                union() {
+                    if (style == "bevel")     bevel_outer_profile();
+                    else if (!ease_cover)     offset(delta = wall) cavity_profile();
+                    else if (style == "cone") offset(r = wall) cavity_profile();
+                    else                      offset(delta = wall, chamfer = true) cavity_profile();
+                    if (lip_t > 0) lip_profile();
+                }
                 cavity_profile();
-                skirt_bevels();
+                skirt_bevels(outer = lip_t <= 0);
+                if (lip_t > 0) lip_round();
             }
             // keep only the positive-radius half, above the skirt's lower edge
             translate([0, skirt_bottom])
-                square([housing_r + clearance + wall + 1, housing_h + wall + skirt + base_drop + 2]);
+                square([housing_r + clearance + wall + lip_t + 5, housing_h + wall + skirt + base_drop + 2]);
         }
 }
 
@@ -226,11 +260,11 @@ module pull_bar() {
     }
 }
 
-// --- "notches": two finger notches in the thick shoulder ------------------------------------
-// Each is a scoop cut in from the side. Its floor runs parallel to the sloped ceiling of the cavity
-// underneath, a full wall thickness above it, so the notch is as tall as the cover allows.
-// The floor's two long corners are cut at 45 degrees so that, printed top-down, the printer only
-// has to bridge a short flat span between them.
+// --- "notches": two finger scoops in the thick shoulder --------------------------------------
+// Seen from above each scoop has a rounded back and sides that open outwards. Its floor runs parallel
+// to the sloped ceiling of the cavity underneath, a full wall thickness above it, so the scoop is as
+// tall as the cover allows. The floor's edge is cut at 45 degrees all round so that, printed top-down,
+// the printer only has to bridge a short flat span in the middle.
 module notch_cut() {
     Ro    = housing_r + clearance + wall;
     K     = Ro + cone_start_z + top_gap + max(shoulder_fillet, wall) * (sqrt(2) - 1);  // r + z on the slope
@@ -240,13 +274,21 @@ module notch_cut() {
     // floor height at the back wall: the cavity ceiling there, plus a wall measured square to it
     zf    = cone_start_z + top_gap + (housing_r + clearance - rb) * slope + wall * sqrt(1 + slope * slope);
     c     = min(6, (zl - zf) * 0.7);
-    ro    = Ro + 5;
-    module slab(width, lift)
-        rotate([90, 0, 0]) linear_extrude(width, center = true)
-            polygon([[rb, zl], [ro, zl], [ro, zf + lift - (ro - rb) * slope], [rb, zf + lift]]);
+    ro    = Ro + lip_t + 30;
+    rc    = min(notch_round, notch_w / 2 - 0.5);
+    // outline seen from above, optionally shrunk
+    module outline(inset) {
+        e = (ro - rb) * tan(notch_splay);
+        offset(delta = -inset) offset(r = rc) offset(delta = -rc)
+            polygon([[rb, -notch_w / 2], [ro, -notch_w / 2 - e], [ro, notch_w / 2 + e], [rb, notch_w / 2]]);
+    }
+    // everything between the ledge and the sloped floor, the floor raised by lift
+    module band(lift)
+        rotate([90, 0, 0]) linear_extrude(400, center = true)
+            polygon([[rb - 1, zl], [ro, zl], [ro, zf + lift - (ro - rb) * slope], [rb - 1, zf + lift + slope]]);
     hull() {
-        slab(notch_w, c);
-        slab(notch_w - 2 * c, 0);
+        intersection() { band(c); linear_extrude(200) outline(0); }
+        intersection() { band(0); linear_extrude(200) outline(c); }
     }
 }
 

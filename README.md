@@ -15,16 +15,16 @@ A 3D-printable lid for the [Spinning Token Storage for Wingspan](https://makerwo
 | [models/generated/test_ring.stl](models/generated/test_ring.stl) | A 6 mm slice of the cover's side wall, to check the fit first | No |
 | [models/generated/cover.stl](models/generated/cover.stl) | The cover | No |
 
-The cover is 185 mm across and 44.2 mm tall, so it needs a bed at least 186 mm wide.
+The cover is 187 mm across and 44.2 mm tall, so it needs a bed at least 188 mm wide.
 
 ![The cover as it is printed, flat top on the bed](previews/print_layout.png)
 
 ## Printing
 
 1. **Print the test ring first.** Slide it down over the spinner. It should drop under its own weight. If it drags, raise `clearance` in the design and export again.
-2. **Print the cover** as exported, flat top on the bed and open side up, with supports off. Inside it follows the sloped top of the spinner so the pockets stay closed; outside it has a 45° bevel with a finger notch on each side, shaped so that everything prints without supports.
+2. **Print the cover** as exported, flat top on the bed and open side up, with supports off. Inside it follows the sloped top of the spinner so the pockets stay closed; outside it has a 45° bevel with a rounded finger scoop on each side and a lip around the lower edge, shaped so that everything prints without supports.
 
-To take the cover off, put your fingertips into the two notches on opposite sides of the shoulder and lift. Nothing sticks up above the flat top, so the game box still closes over it.
+To take the cover off, put your fingertips into the two scoops on opposite sides of the shoulder and lift. Nothing sticks up above the flat top, so the game box still closes over it.
 
 The fit is deliberately loose (0.5 mm of space per side) so the cover lifts off easily. It will not hold the spinner by friction: lifting it takes off the cover only.
 
@@ -51,7 +51,9 @@ The cover is written in [OpenSCAD](https://openscad.org/). Open [cad/wingspan_sp
 | `wall` | 2 | Wall thickness. |
 | `shoulder_fillet`, `top_fillet` | 8, 8 | Rounding of the cover's shoulder and of the edge of its flat top. The top edge sits on the bed when printing, so if its curve prints rough, lower `top_fillet` (1.5 is safe). |
 | `grip` | notches | How the cover is lifted: `notches` (two finger notches in the shoulder), `none` (plain), `pull` (a dip with a bar in the centre of the top), `ribbon` (two slots for a ribbon loop) or `rim` (an overhanging rim with a groove under it). Only `notches` has been checked closely. |
-| `notch_w`, `notch_depth` | 30, 7 | Width of each notch and how far the ledge your fingers pull on goes in. |
+| `notch_w`, `notch_depth` | 34, 7 | Width of each finger scoop and how far the ledge your fingers pull on goes in. |
+| `notch_round`, `notch_splay` | 11, 18 | How rounded the back of each scoop is, and how much its sides open outwards (degrees). |
+| `lip_t`, `lip_h` | 1, 4 | The rounded lip around the lower edge: how far it stands out and how tall it is. It adds twice `lip_t` to the diameter; 0 removes it. |
 
 On Windows, `powershell -File scripts\export.ps1` re-exports the STL files and the preview images. It expects OpenSCAD in `C:\Program Files\OpenSCAD`. On other systems, set `part` to `cover` or `test_ring` in OpenSCAD and export each one.
 
